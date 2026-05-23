@@ -1,6 +1,7 @@
 # Platforms MCP Servers (OSS)
 
 > Note: This project was co-authored with Cursor/Codex 5.3.
+> Version note: This OSS repository is the current MCP server version and replaces the older `network_platforms_mcp_servers` repo. Legacy `declarative-*` server entrypoints are deprecated.
 
 This project is published for open-source use as is. It is not intended to be used in production.
 
