@@ -10,7 +10,7 @@ This project is published for open-source use as is. It is not intended to be us
 Current OSS server suite (grouped by platform):
 
 **Meraki**
-- `meraki_core.py` - FastMCP core app and tool registration for Meraki
+- `meraki_core.py` - MCPServer (`mcp` 2.x) core app and tool registration for Meraki
 - `meraki_stdio.py` - stdio transport wrapper for Meraki
 - `meraki_remote.py` - streamable HTTP transport wrapper for Meraki
 - `Resources/meraki_tools.yaml` - Meraki declarative tool definitions
@@ -35,7 +35,7 @@ Current OSS server suite (grouped by platform):
 Architecture model (grouped by platform):
 
 **Meraki architecture**
-- `meraki_core.py` builds the Meraki FastMCP app and registers tools.
+- `meraki_core.py` builds the Meraki `MCPServer` (`mcp` 2.x) app and registers tools.
 - `meraki_stdio.py` runs Meraki with `transport="stdio"`.
 - `meraki_remote.py` runs Meraki with `transport="streamable-http"` on `/mcp` (default port `8001`).
 
@@ -394,7 +394,7 @@ CATALYST_LOG_FILE=catalyst_center_mcp.log
 ## Dependencies
 
 Key packages from `requirements.txt` (highlights):
-- `mcp` - Model Context Protocol server framework
+- `mcp` - Model Context Protocol server framework (`mcp` 2.x `MCPServer` used by Meraki)
 - `httpx` - Modern HTTP client for API calls  
 - `sentence-transformers` - AI embeddings for API exploration
 - `catalystcentersdk` - Cisco Catalyst Center Python SDK
