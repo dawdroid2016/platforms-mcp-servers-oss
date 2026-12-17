@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Meraki FastMCP core: self-contained declarative multi-org Meraki logic and FastMCP builder.
+Meraki MCPServer core: self-contained declarative multi-org Meraki logic and MCPServer builder.
 
 Supported wrapper integration path: `build_meraki_fastmcp()` (used by `meraki_stdio.py` and
 `meraki_remote.py`).
@@ -30,7 +30,7 @@ import keyword
 import re
 from typing import Annotated, Any, Literal
 
-from mcp.server.fastmcp import FastMCP
+from mcp.server.mcpserver import MCPServer
 from pydantic import Field
 
 from logging_config import configure_server_logging
@@ -730,7 +730,7 @@ class MerakiMcpServer:
         # Organize tools by category
         self.tool_categories = self._organize_tools_by_category()
 
-        self._setup()
+        # Legacy low-level Server handlers bypassed; tools register on MCPServer in build_meraki_fastmcp()
         logging.info("Meraki MCP Server ready!")
 
     def validate_startup_config(self):
@@ -936,7 +936,7 @@ class MerakiMcpServer:
         """Setup MCP server handlers"""
         logging.info("Setting up Meraki MCP server handlers...")
 
-        @self.server.list_tools()
+        @self.server._lowlevel_server.list_tools()
         async def list_tools():
             """Generate tools from YAML config plus explorer tools"""
             tools = []
@@ -1083,7 +1083,7 @@ class MerakiMcpServer:
         async def list_prompts():
             return []
 
-        @self.server.call_tool()
+        @self.server._lowlevel_server.call_tool()
         async def call_tool(name: str, arguments: dict):
             """Handle tool calls for both declarative and explorer tools"""
             logging.info(f"Executing tool: {name}")
@@ -1847,7 +1847,7 @@ def _extract_result_payload(result: Any) -> Any:
 
 
 def _build_declarative_tool_fn(core: MerakiMcpServer, tool_name: str, params: dict[str, dict[str, Any]]):
-    """Build a FastMCP async tool callable from declarative YAML metadata.
+    """Build an MCPServer async tool callable from declarative YAML metadata.
 
     Args:
         core: Meraki core server instance that executes the underlying tool handler.
@@ -1937,22 +1937,22 @@ def _build_declarative_tool_fn(core: MerakiMcpServer, tool_name: str, params: di
     return namespace["_tool"]
 
 
-def build_meraki_fastmcp(host: str = "127.0.0.1", port: int = 8001) -> FastMCP:
-    """Build the Meraki FastMCP application used by stdio/remote wrappers.
+def build_meraki_fastmcp(host: str = "127.0.0.1", port: int = 8001) -> MCPServer:
+    """Build the Meraki MCPServer application used by stdio/remote wrappers.
 
     Args:
         host: Listener host used by streamable HTTP transport.
         port: Listener port used by streamable HTTP transport.
 
     Returns:
-        Configured `FastMCP` app with explorer and declarative tools registered.
+        Configured `MCPServer` app with explorer and declarative tools registered.
 
     Side effects:
         Initializes Meraki core services, loads resource files, and sets up
         embedding-backed API exploration data during startup.
     """
     core = MerakiMcpServer(server_instance_name="meraki-mcp", stdio_server_name="meraki-mcp")
-    mcp = FastMCP(name="meraki-mcp", host=host, port=port, streamable_http_path="/mcp")
+    mcp = MCPServer(name="meraki-mcp")
 
     @mcp.tool(name="explore_meraki_api_endpoints", description="Search Meraki API endpoints using natural language queries")
     async def explore_meraki_api_endpoints(
@@ -2041,8 +2041,8 @@ def build_meraki_fastmcp(host: str = "127.0.0.1", port: int = 8001) -> FastMCP:
         fn = _build_declarative_tool_fn(core, tool_name, params)
         mcp.add_tool(fn, name=tool_name, description=tool_cfg.get("description", f"Declarative tool: {tool_name}"))
 
-    logging.getLogger("meraki_fastmcp_adapter").info(
-        "FastMCP Meraki initialized with %s tools",
+    logging.getLogger("meraki_mcpserver_adapter").info(
+        "MCPServer Meraki initialized with %s tools",
         len(core.config.get("tools", [])) + 4,
     )
     return mcp
